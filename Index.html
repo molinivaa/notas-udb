@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculadora de notas · Universidad de Boyacá</title>
+<style>
+:root{
+  --red:#a6192e;--red-d:#7a1020;--bg:#fbf5f5;--card:#fff;--text:#231a1b;--muted:#6f5f61;--line:#ecd9db;
+  --ok:#1f7a45;--ok-bg:#e4f4ea;--mid:#9a6200;--mid-bg:#fff1d6;--hard:#a6192e;--hard-bg:#fde6e8;--lost:#4a3b3d;--lost-bg:#ece3e4;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --red:#d94a5f;--red-d:#a6192e;--bg:#1b1213;--card:#261a1c;--text:#f6eced;--muted:#c2adb0;--line:#41292d;
+    --ok:#6fd29a;--ok-bg:#16301f;--mid:#f2c36b;--mid-bg:#38290d;--hard:#ff8d9b;--hard-bg:#3d1a20;--lost:#d9c9cb;--lost-bg:#332628;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --red:#d94a5f;--red-d:#a6192e;--bg:#1b1213;--card:#261a1c;--text:#f6eced;--muted:#c2adb0;--line:#41292d;
+  --ok:#6fd29a;--ok-bg:#16301f;--mid:#f2c36b;--mid-bg:#38290d;--hard:#ff8d9b;--hard-bg:#3d1a20;--lost:#d9c9cb;--lost-bg:#332628;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+header{background:var(--red);color:#fff;padding:18px 16px 20px;border-bottom:5px solid var(--red-d)}
+.brand{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.logo{flex:none;width:68px;height:68px;background:#fff;border-radius:12px;padding:6px;object-fit:contain}
+.brand h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:1.35rem;font-weight:700;line-height:1.15}
+.brand p{margin:2px 0 0;font-size:.9rem;opacity:.9}
+main{max-width:520px;margin:0 auto;padding:18px 16px 32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-of-type{border-bottom:0}
+.row label{font-weight:600}
+.row small{display:block;font-weight:400;color:var(--muted)}
+input{width:96px;font:inherit;font-size:1.15rem;text-align:center;padding:10px 8px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+input:focus{outline:3px solid color-mix(in srgb,var(--red) 35%,transparent);border-color:var(--red)}
+input.bad{border-color:var(--hard)}
+.hint{margin:10px 0 0;font-size:.85rem;color:var(--muted)}
+.err{color:var(--hard);font-size:.85rem;margin:8px 0 0;min-height:1.1em}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+.acc{margin-top:16px;font-size:.95rem}
+.acc b{font-size:1.05rem}
+#result{margin-top:16px;border-radius:14px;padding:18px 16px;text-align:center}
+#result[hidden]{display:none}
+#result .big{font-family:Georgia,"Times New Roman",serif;font-size:2.8rem;font-weight:700;line-height:1}
+#result .lbl{font-size:.9rem;margin-bottom:6px}
+#result .msg{margin:12px 0 0;font-size:1.1rem;font-weight:600}
+.s-ok{background:var(--ok-bg);color:var(--ok)}
+.s-mid{background:var(--mid-bg);color:var(--mid)}
+.s-hard{background:var(--hard-bg);color:var(--hard)}
+.s-lost{background:var(--lost-bg);color:var(--lost)}
+button{margin-top:14px;font:inherit;font-weight:600;color:var(--red);background:transparent;border:2px solid var(--red);border-radius:10px;padding:9px 16px;cursor:pointer}
+button:focus-visible{outline:3px solid color-mix(in srgb,var(--red) 35%,transparent)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img class="logo" src="data:image/jpeg;base64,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" alt="Logo Universidad de Boyacá">
+    <div>
+      <h1>Universidad de Boyacá</h1>
+      <p>Calculadora de notas</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="row"><label for="n1">Nota 1<small>vale 20%</small></label><input id="n1" inputmode="decimal" autocomplete="off" placeholder="0.0"></div>
+    <div class="row"><label for="n2">Nota 2<small>vale 20%</small></label><input id="n2" inputmode="decimal" autocomplete="off" placeholder="0.0"></div>
+    <div class="row"><label for="n3">Nota 3<small>vale 20%</small></label><input id="n3" inputmode="decimal" autocomplete="off" placeholder="0.0"></div>
+    <div class="row"><label for="n4">Nota final<small>vale 40% · opcional</small></label><input id="n4" inputmode="decimal" autocomplete="off" placeholder="0.0"></div>
+    <p class="err" id="err" role="alert"></p>
+    <p class="hint">Notas de 0.0 a 5.0. Se aprueba con 3.0 (desde 2.95 se aproxima a 3.0). Puedes escribir con punto o con coma.</p>
+    <div class="acc" id="acc" hidden>
+      Llevas <b id="accVal">0.00</b> de los 3.00 que necesitas
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+  </div>
+
+  <div id="result" hidden aria-live="polite">
+    <div class="lbl" id="lbl"></div>
+    <div class="big" id="big"></div>
+    <p class="msg" id="msg"></p>
+  </div>
+
+  <button type="button" id="clear">Limpiar notas</button>
+</main>
+
+<script>
+(function(){
+  var PASA = 3.0;
+  var ids = ["n1","n2","n3","n4"];
+  var $ = function(id){ return document.getElementById(id); };
+
+  function leer(id){
+    var s = $(id).value.trim().replace(",", ".");
+    if (s === "") return {vacio:true};
+    var v = Number(s);
+    if (isNaN(v) || v < 0 || v > 5) return {error:true};
+    return {v:v};
+  }
+
+  function mostrar(clase, etiqueta, grande, mensaje){
+    var r = $("result");
+    r.hidden = false;
+    r.className = clase;
+    $("lbl").textContent = etiqueta;
+    $("big").textContent = grande;
+    $("msg").textContent = mensaje;
+  }
+
+  function calcular(){
+    var datos = ids.map(leer);
+    var hayError = false;
+    ids.forEach(function(id, i){
+      var malo = !!datos[i].error;
+      $(id).classList.toggle("bad", malo);
+      if (malo) hayError = true;
+    });
+    $("err").textContent = hayError ? "Revisa las notas: deben estar entre 0.0 y 5.0." : "";
+    $("result").hidden = true;
+    $("acc").hidden = true;
+    if (hayError) return;
+
+    var tres = datos.slice(0,3);
+    if (tres.some(function(d){ return d.vacio; })) return;
+
+    var acum = (tres[0].v + tres[1].v + tres[2].v) * 0.2;
+    $("accVal").textContent = acum.toFixed(2);
+    $("bar").style.width = Math.min(100, acum / PASA * 100) + "%";
+    $("acc").hidden = false;
+
+    if (!datos[3].vacio){
+      var total = acum + datos[3].v * 0.4;
+      var paso = total + 1e-9 >= PASA;
+      var raspa = !paso && total + 1e-9 >= 2.95;
+      if (paso){
+        mostrar("s-ok", "Tu nota definitiva es", total.toFixed(2), "¡Pasó la materia! Felicitaciones, se lo merece 🎉");
+      } else if (raspa){
+        mostrar("s-mid", "Tu nota definitiva es", total.toFixed(2), "Uy chino, ¡con la raspa pasó! 😅");
+      } else {
+        mostrar("s-lost", "Tu nota definitiva es", total.toFixed(2), "Esta vez perdió la materia 😕 Ánimo, a la próxima sí se puede.");
+      }
+      return;
+    }
+
+    var falta = (PASA - acum) / 0.4;
+    if (falta <= 0){
+      mostrar("s-ok", "Nota que necesitas en el final", "0.0", "¡Ya pasó la materia, perrito! 🎉 Solo disfrute el final.");
+    } else if (falta <= 3){
+      mostrar("s-ok", "Nota que necesitas en el final", falta.toFixed(1), "Vamos bien. A esforzarse un poquito más y listo 💪");
+    } else if (falta <= 4){
+      mostrar("s-mid", "Nota que necesitas en el final", falta.toFixed(1), "Toca estudiar lo más que pueda 📚 Usted puede.");
+    } else if (falta <= 5 + 1e-9){
+      mostrar("s-hard", "Nota que necesitas en el final", falta.toFixed(1), "Está difícil, pero corona esa vuelta 🔥 ¡A darle con todo!");
+    } else {
+      mostrar("s-lost", "Nota que necesitas en el final", falta.toFixed(1), "Ni con 5.0 en el final alcanza 😕 Toca repetir, pero ánimo.");
+    }
+  }
+
+  ids.forEach(function(id){ $(id).addEventListener("input", calcular); });
+  $("clear").addEventListener("click", function(){
+    ids.forEach(function(id){ $(id).value = ""; });
+    calcular();
+    $("n1").focus();
+  });
+})();
+</script>
+</body>
+</html>
